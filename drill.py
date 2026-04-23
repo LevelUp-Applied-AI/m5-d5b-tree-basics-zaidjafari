@@ -24,8 +24,10 @@ def train_decision_tree(X_train, y_train, max_depth=5, random_state=42):
     Returns:
         Fitted DecisionTreeClassifier.
     """
-    # TODO: Create and fit a DecisionTreeClassifier
-    pass
+    # إنشاء الموديل بالمعاملات المطلوبة وعمله Fit
+    dt_model = DecisionTreeClassifier(max_depth=max_depth, random_state=random_state)
+    dt_model.fit(X_train, y_train)
+    return dt_model
 
 
 def get_feature_importances(model, feature_names):
@@ -38,8 +40,13 @@ def get_feature_importances(model, feature_names):
     Returns:
         Dictionary mapping feature name to importance value, sorted descending.
     """
-    # TODO: Extract importances and return as a sorted dictionary
-    pass
+    # استخراج الأهمية وربطها بالأسماء في قاموس
+    importances = model.feature_importances_
+    feat_dict = dict(zip(feature_names, importances))
+    
+    # ترتيب القاموس تنازلياً حسب القيمة
+    sorted_features = dict(sorted(feat_dict.items(), key=lambda item: item[1], reverse=True))
+    return sorted_features
 
 
 def train_balanced_forest(X_train, y_train, X_test, y_test,
@@ -55,34 +62,53 @@ def train_balanced_forest(X_train, y_train, X_test, y_test,
     Returns:
         Dictionary with keys: 'precision', 'recall', 'f1'.
     """
-    # TODO: Train RandomForestClassifier with class_weight='balanced',
-    #       predict on test set, compute and return metrics
-    pass
+    # تدريب Random Forest مع استخدام class_weight='balanced' لضمان توازن الكلاسات
+    rf_model = RandomForestClassifier(
+        n_estimators=n_estimators, 
+        class_weight='balanced', 
+        random_state=random_state
+    )
+    rf_model.fit(X_train, y_train)
+    
+    # التنبؤ وحساب المقاييس المطلوبة
+    y_pred = rf_model.predict(X_test)
+    
+    metrics = {
+        'precision': precision_score(y_test, y_pred),
+        'recall': recall_score(y_test, y_pred),
+        'f1': f1_score(y_test, y_pred)
+    }
+    return metrics
 
 
 if __name__ == "__main__":
-    df = pd.read_csv("data/telecom_churn.csv")
-    features = ["tenure", "monthly_charges", "total_charges",
-                "num_support_calls", "senior_citizen", "has_partner",
-                "has_dependents", "contract_months"]
-    X = df[features]
-    y = df["churned"]
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, stratify=y, random_state=42
-    )
+    # هذا الجزء جاهز وما بنعدل عليه، بس بنشغله للتأكد
+    try:
+        df = pd.read_csv("data/telecom_churn.csv")
+        features = ["tenure", "monthly_charges", "total_charges",
+                    "num_support_calls", "senior_citizen", "has_partner",
+                    "has_dependents", "contract_months"]
+        X = df[features]
+        y = df["churned"]
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=0.2, stratify=y, random_state=42
+        )
 
-    # Task 1
-    tree = train_decision_tree(X_train, y_train)
-    if tree:
-        print(f"Decision tree trained, depth={tree.get_depth()}")
+        # Task 1
+        tree = train_decision_tree(X_train, y_train)
+        if tree:
+            print(f"Decision tree trained, depth={tree.get_depth()}")
 
-    # Task 2
-    if tree:
-        importances = get_feature_importances(tree, features)
-        if importances:
-            print(f"Top features: {list(importances.items())[:3]}")
+        # Task 2
+        if tree:
+            importances = get_feature_importances(tree, features)
+            if importances:
+                print(f"Top features: {list(importances.items())[:3]}")
 
-    # Task 3
-    metrics = train_balanced_forest(X_train, y_train, X_test, y_test)
-    if metrics:
-        print(f"Balanced RF: {metrics}")
+        # Task 3
+        metrics = train_balanced_forest(X_train, y_train, X_test, y_test)
+        if metrics:
+            print(f"Balanced RF: {metrics}")
+            
+    except FileNotFoundError:
+        print("Error: data/telecom_churn.csv not found. Make sure you are in the correct directory.")
